@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario Diseño UCA 2027</title>
+<meta name="theme-color" content="#1F2A5C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calendario DU">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable y ordenado, una agenda de equipo docente, sin ruido.
+   IDEA: la planilla académica impresa de la UCA convertida en tablero vivo del equipo.
+   PICTURE: el propio calendario (mes / línea del ciclo / recordatorios) es la imagen, con números grandes.
+   COLOUR and TYPE: navy UCA + lila, limón, rosa y menta pastel de las referencias; Sora para cifras y títulos, Manrope para texto.
+   LAYOUT: barra superior con pestañas, vista principal + panel del día; en móvil todo apilado. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F3F8,#11131F);--card:light-dark(#FFFFFF,#1A1D2E);--ink:light-dark(#1B2150,#E9EAF6);--mute:light-dark(#6A6F8E,#9DA1BD);
+--line:light-dark(#E4E3EE,#2A2E45);--navy:light-dark(#1F2A5C,#C9CCF5);--navyink:light-dark(#fff,#11131F);
+--lemon:light-dark(#EFEA63,#D9D456);--lilac:light-dark(#B7B1F7,#8F88E6);--pink:light-dark(#F4C6E3,#C98BB4);--mint:light-dark(#BDE8D6,#6FB79A);--peach:light-dark(#FFD5A3,#D9A465);--grey:light-dark(#E2E1EC,#3A3E58);
+--cl:light-dark(#F3F4FB,#181B2B);--ev1:light-dark(#DCF2D2,#24402A);--ev2:light-dark(#D3E8FB,#1F3550);--evf:light-dark(#ECDDF7,#3A2B4E);--vac:light-dark(#E7E4DF,#34322E);--asu:light-dark(#FFF3B5,#4A4420);--ciclo:light-dark(#F7B3C2,#8E4A5A);--pre:light-dark(#8D95EA,#6D74CF);--red:light-dark(#D43B52,#FF7D8F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Sora,Manrope,sans-serif;margin:0;line-height:1.08}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.mark{width:42px;height:42px;border-radius:14px;background:var(--navy);color:var(--navyink);display:grid;place-items:center;font:800 15px Sora}
+.brand h1{font-size:20px}.brand p{margin:0;font-size:13px;color:var(--mute)}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.tabs a{padding:9px 16px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current]{background:var(--navy);color:var(--navyink)}
+.add{background:var(--navy);color:var(--navyink);border:0;border-radius:999px;padding:0 18px;min-height:44px;font-weight:700}
+.me{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.me img{width:34px;height:34px;border-radius:50%}
+.banner{background:var(--asu);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mhead h2{font-size:clamp(28px,4vw,40px);margin-right:auto}.mhead h2 span{color:var(--mute);font-weight:500}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.dow,.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow div{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.day{min-height:96px;border-radius:14px;border:1px solid transparent;background:var(--cl);padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;position:relative}
+.day.out{visibility:hidden}.day.plain{background:transparent;border-color:var(--line)}
+.day .n{font:700 15px Sora;display:flex;align-items:center;gap:4px}
+.day.sel{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.day.today .n span{background:var(--red);color:#fff;border-radius:8px;padding:0 6px}
+.day .off{font-size:10.5px;color:var(--mute);line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.day.we .n{color:var(--mute)}
+.chip{font-size:11px;font-weight:700;border-radius:7px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1B2150}
+.k-expo{background:var(--lemon)}.k-avance{background:var(--lilac)}.k-eval{background:var(--pink)}.k-reu{background:var(--mint)}.k-evento{background:var(--peach)}.k-otro{background:var(--grey);color:var(--ink)}
+.bg-ev1{background:var(--ev1)}.bg-ev2{background:var(--ev2)}.bg-evf{background:var(--evf)}.bg-vac{background:var(--vac)}.bg-asueto{background:var(--asu)}.bg-ciclo{background:var(--ciclo)}.bg-pre{background:var(--pre);color:#fff}.bg-pre .off{color:#fff}
+.mk{position:absolute;inset:3px;border:2px solid var(--red);border-radius:12px;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.big{font:800 clamp(64px,9vw,96px)/0.9 Sora;letter-spacing:-.03em}
+.dd{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}.dd b{color:var(--red);font:700 18px Sora;padding-bottom:8px}.dd small{display:block;color:var(--mute);font-size:13px}
+.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.item .bar{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.item h3{font-size:15px;font-weight:600}.item p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.item button.lnk{background:none;border:0;padding:0;text-align:left}
+.ghost{border:1px dashed var(--line);background:none;border-radius:14px;min-height:44px;width:100%;margin-top:10px;color:var(--mute);font-weight:600}
+.who{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 11px Sora;color:#fff}
+/* cycle */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:42px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
+.scroll{overflow-x:auto}
+.tl{min-width:880px;padding:0 8px 8px 104px}.trk{position:relative}
+.tl .row{position:relative;height:38px;margin:4px 0}
+.tl .lab{position:absolute;left:-104px;top:10px;width:96px;font-size:12px;font-weight:700;color:var(--mute)}
+.tl .bar2{position:absolute;top:6px;height:26px;border-radius:9px;font-size:11.5px;font-weight:700;padding:5px 8px;white-space:nowrap;overflow:hidden;color:#1B2150}
+.tl .mon{position:absolute;top:0;font-size:12px;font-weight:700;border-left:1px solid var(--line);padding-left:6px;height:100%}
+.tl .wk{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.tl .now{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);z-index:3}
+.tl .now span{position:absolute;top:-2px;left:4px;font-size:11px;color:var(--red);font-weight:700}
+.pin{position:absolute;top:2px;transform:translateX(-11px);display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;white-space:nowrap;font-size:12px;font-weight:700}
+.pin.rev{flex-direction:row-reverse;transform:translateX(calc(-100% + 11px))}.pin i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);box-shadow:0 1px 4px #0002;flex:none}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--lemon);color:#1B2150;border-radius:22px;padding:20px;margin-bottom:16px}
+.hero .big{color:#1B2150}.hero h2{font-size:22px}.hero p{margin:4px 0 0}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.ph{border-radius:16px;padding:12px 14px;color:#1B2150}.ph b{display:block;font:700 15px Sora}.ph span{font-size:13px}
+/* reminders */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;display:flex;align-items:center;gap:6px}
+.filters button[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.group h3{font-size:14px;color:var(--mute);margin:18px 0 6px;font-weight:700}
+.task{display:grid;grid-template-columns:76px 28px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:8px}
+.task .date{text-align:center}.task .date .num{font-size:30px;font-weight:800}.task .date small{display:block;font-size:12px;color:var(--mute);text-transform:lowercase}
+.task input{width:24px;height:24px;accent-color:var(--navy)}
+.task h4{margin:0;font-size:15px}.task p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.task.done h4{text-decoration:line-through;color:var(--mute)}
+.task.late{border-color:var(--red)}.task.late .date .num{color:var(--red)}
+.ol{font-size:13px;font-weight:700;color:var(--navy);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--grey);color:var(--ink)}
+.pill.late{background:var(--red);color:#fff}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+/* modal */
+.ov{position:fixed;inset:0;background:#0b0e2a88;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:20}
+.ov.open{display:flex}
+.modal{background:var(--card);border-radius:24px;padding:22px;width:min(560px,100%)}
+.modal h2{font-size:24px;margin-bottom:14px}
+.f{display:grid;gap:5px;margin-bottom:12px}.f label{font-size:13px;font-weight:700}
+.f input,.f select,.f textarea{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.toggles label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px;min-height:44px}
+.toggles input{width:20px;height:20px;accent-color:var(--navy)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.acts button{min-height:44px;border-radius:999px;padding:0 18px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.acts .pri{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
+.acts .del{margin-right:auto;color:var(--red)}
+.hint{font-size:12.5px;color:var(--mute);margin:-4px 0 12px}
+.login{max-width:440px;margin:6vh auto 0}.login h2{font-size:26px;margin:10px 0 6px}.login p{color:var(--mute);margin:0 0 16px}.login .acts .pri{width:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--navyink);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day{min-height:54px;padding:4px;border-radius:10px}.day .off{display:none}.day .chip{font-size:0;padding:0;height:6px;border-radius:3px}.dow,.month{gap:4px}
+ .task{grid-template-columns:58px 26px minmax(0,1fr)}.task .ol{grid-column:3}.hero{grid-template-columns:1fr}.two{grid-template-columns:1fr}.tabs a{padding:8px 11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="mark">DU</div><div><h1>Calendario 2027</h1><p>Escuela de Diseño · UCA</p></div></div>
+  <nav class="tabs" aria-label="Vistas"><a href="#mes" data-v="mes">Mes</a><a href="#ciclo" data-v="ciclo">Ciclo</a><a href="#recordatorios" data-v="recordatorios">Recordatorios</a></nav>
+  <div class="me" id="me"></div>
+  <button class="add" id="addBtn">+ Actividad</button>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="view"><p class="empty">Cargando calendario…</p></main>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+<form class="modal" id="form">
+  <h2 id="mt">Nueva actividad</h2>
+  <div class="f"><label for="fTitle">Título</label><input id="fTitle" required placeholder="Ej. Expo de proyectos integradores"></div>
+  <div class="two">
+    <div class="f"><label for="fType">Tipo</label><select id="fType"></select></div>
+    <div class="f"><label for="fOwner">Responsable</label><select id="fOwner"></select></div>
+  </div>
+  <div class="two">
+    <div class="f"><label for="fStart">Fecha</label><input id="fStart" type="date" required min="2027-01-01" max="2027-12-31"></div>
+    <div class="f"><label for="fEnd">Termina (opcional)</label><input id="fEnd" type="date" min="2027-01-01" max="2027-12-31"></div>
+  </div>
+  <div class="two">
+    <div class="f"><label for="fTime">Hora (opcional)</label><input id="fTime" type="time"></div>
+    <div class="f"><label for="fPlace">Salón o lugar</label><input id="fPlace" placeholder="Ej. Auditorio ICAS"></div>
+  </div>
+  <div class="toggles">
+    <label><input type="checkbox" id="fRoom"> Necesita salón</label>
+    <label><input type="checkbox" id="fSup"> Necesita insumos</label>
+  </div>
+  <p class="hint">Al marcarlos se crean recordatorios: salón 30 y 7 días antes; insumos 21, 14 y 2 días antes (se mueven al día hábil anterior si caen en asueto o fin de semana).</p>
+  <div class="f"><label for="fSupList">Insumos</label><textarea id="fSupList" rows="2" placeholder="Ej. paneles, impresiones A3, extensiones, mesas"></textarea></div>
+  <div class="f"><label for="fNotes">Notas</label><textarea id="fNotes" rows="2"></textarea></div>
+  <p class="hint" id="fWho"></p>
+  <div class="acts"><button type="button" class="del" id="fDel" hidden>Eliminar</button><button type="button" id="fCancel">Cancelar</button><button type="submit" class="pri">Guardar</button></div>
+</form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== CONFIGURACIÓN: pegue aquí los dos datos de su proyecto de Supabase (Project Settings → API) ===== */
+const SUPABASE_URL='https://snboefndjoucprpggzoa.supabase.co';
+const SUPABASE_KEY='sb_publishable_LXrA4nFP6sRPBwjhU81dMQ_4MUZkOLd';
+/* Nombres que se muestran arriba a la derecha (opcional): correo en minúsculas → nombre */
+const NAMES={'correo.pedro@uca.edu.sv':'Pedro','correo.erick@uca.edu.sv':'Erick','correo.celina@uca.edu.sv':'Celina','amtorres@uca.edu.sv':'Álvaro'};
+/* ================================================================================================ */
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const x=D(s);x.setDate(x.getDate()+n);return K(x)};
+const diff=(a,b)=>Math.round((D(a)-D(b))/864e5);
+const TODAY=K(new Date());
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const fmt=s=>{const d=D(s);return DIA[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase()};
+const TYPES={expo:'Expo de proyectos integradores',avance:'Presentación de avances',eval:'Evaluación / examen',reu:'Reunión de Escuela',evento:'Taller, charla o evento',otro:'Otro'};
+const PEOPLE={'Pedro':'#1F2A5C','Erick':'#1F8A7A','Celina':'#B0407F','Álvaro':'#D2721F','Todos':'#7C75E0'};
+const ROOM=[['r1','Solicitar salón o espacio',30],['r2','Confirmar reserva del salón',7]];
+const SUP=[['s1','Definir lista de insumos',21],['s2','Solicitar o comprar insumos e impresiones',14],['s3','Verificar insumos y montaje',2]];
+// Calendario oficial UCA 2027 (versión 15 jun 2026)
+const OFF=[['2027-01-01','2027-01-03','Vacaciones de fin de año','vac'],['2027-01-04','2027-01-04','Inicio de actividades laborales','info'],['2027-01-06','2027-01-06','Inicio interciclo 03/2026','ciclo'],['2027-02-15','2027-02-15','Fin interciclo 03/2026','ciclo'],['2027-02-16','2027-02-16','Evaluaciones finales interciclo','evf'],['2027-02-25','2027-02-26','Preinscripción ciclo 01','pre'],['2027-03-01','2027-03-01','Preinscripción ciclo 01','pre'],['2027-03-02','2027-03-04','Seminario interno (tentativo)','info'],['2027-03-09','2027-03-09','Inicio ciclo 01','ciclo'],['2027-03-22','2027-03-29','Semana Santa','asueto'],['2027-04-14','2027-04-26','Primeras evaluaciones','ev1'],['2027-05-01','2027-05-01','Día del Trabajo','asueto'],['2027-05-10','2027-05-10','Día de la Madre','asueto'],['2027-05-21','2027-06-02','Segundas evaluaciones','ev2'],['2027-06-17','2027-06-17','Día del Padre','asueto'],['2027-06-19','2027-06-19','Celebración del empleado UCA','info'],['2027-06-21','2027-06-21','Asueto Día del Empleado UCA','asueto'],['2027-06-22','2027-06-22','Día del Empleado UCA','info'],['2027-06-30','2027-06-30','Fin ciclo 01','ciclo'],['2027-07-01','2027-07-10','Evaluaciones finales','evf'],['2027-07-21','2027-07-23','Preinscripción ciclo 02','pre'],['2027-07-27','2027-07-29','Seminario interno (tentativo)','info'],['2027-07-31','2027-07-31','Día de San Ignacio de Loyola','info'],['2027-08-02','2027-08-08','Fiestas agostinas','asueto'],['2027-08-11','2027-08-11','Inicio ciclo 02','ciclo'],['2027-09-07','2027-09-20','Primeras evaluaciones','ev1'],['2027-09-15','2027-09-15','Independencia · 62.º aniversario UCA','asueto'],['2027-10-15','2027-10-27','Segundas evaluaciones','ev2'],['2027-11-02','2027-11-02','Día de los Difuntos','asueto'],['2027-11-13','2027-11-13','Vigilia por los mártires (sin actividades académicas)','martir'],['2027-11-16','2027-11-16','Misa por los mártires de la UCA · 6:00 p. m.','martir'],['2027-11-23','2027-11-23','Fin ciclo 02','ciclo'],['2027-11-24','2027-12-02','Evaluaciones finales','evf'],['2027-12-11','2027-12-11','Celebración navideña','info'],['2027-12-13','2027-12-13','Preinscripción interciclo','pre'],['2027-12-16','2027-12-31','Vacaciones de fin de año','vac']];
+const CL=[['2027-01-07','2027-02-14'],['2027-03-10','2027-06-29'],['2027-08-12','2027-11-22']];
+const CY={i:{n:'Interciclo 03/2026',s:'2027-01-04',e:'2027-02-19',ph:[['Clases','2027-01-07','2027-02-14','cl'],['Finales','2027-02-16','2027-02-16','evf']]},
+c1:{n:'Ciclo 01/2027',s:'2027-03-08',e:'2027-07-11',ph:[['Clases','2027-03-10','2027-06-29','cl'],['1.ª evaluaciones','2027-04-14','2027-04-26','ev1'],['2.ª evaluaciones','2027-05-21','2027-06-02','ev2'],['Evaluaciones finales','2027-07-01','2027-07-10','evf']]},
+c2:{n:'Ciclo 02/2027',s:'2027-08-09',e:'2027-12-05',ph:[['Clases','2027-08-12','2027-11-22','cl'],['1.ª evaluaciones','2027-09-07','2027-09-20','ev1'],['2.ª evaluaciones','2027-10-15','2027-10-27','ev2'],['Evaluaciones finales','2027-11-24','2027-12-02','evf']]}};
+const PRI=['vac','asueto','evf','ev2','ev1','pre','ciclo'];
+const offOn=k=>OFF.filter(o=>o[0]<=k&&o[1]>=k);
+const kindOf=k=>{const ks=offOn(k).map(o=>o[3]);for(const p of PRI)if(ks.includes(p))return p;return CL.some(c=>c[0]<=k&&c[1]>=k)?'cl':''};
+const isWork=k=>{const g=D(k).getDay();if(g===0||g===6)return false;return !offOn(k).some(o=>['vac','asueto'].includes(o[3])||o[2].startsWith('Vigilia'))};
+const prevWork=k=>{let x=k,i=0;while(!isWork(x)&&i++<20)x=add(x,-1);return x};
+
+let sb=null,session=null,mode='loading',events=[],view='mes',month=0,sel=null,who='Todos',cyc='c1',editing=null,myId=null,names={};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const end=ev=>ev.end&&ev.end>=ev.start?ev.end:ev.start;
+const evOn=k=>events.filter(e=>e.start<=k&&end(e)>=k).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const av=p=>`<span class="av" style="background:${PEOPLE[p]||'#888'}">${esc((p||'?')[0])}</span>`;
+const olk=(subject,date,body,loc)=>{const u=new URL('https://outlook.office.com/calendar/0/deeplink/compose');u.searchParams.set('path','/calendar/action/compose');u.searchParams.set('rru','addevent');u.searchParams.set('subject',subject);u.searchParams.set('startdt',date);u.searchParams.set('enddt',add(date,1));u.searchParams.set('allday','true');if(body)u.searchParams.set('body',body);if(loc)u.searchParams.set('location',loc);return u.href};
+const tasksOf=ev=>{const t=[];if(ev.needRoom)ROOM.forEach(r=>t.push(r));if(ev.needSupplies)SUP.forEach(r=>t.push(r));return t.map(([k,l,d])=>({k,l,due:prevWork(add(ev.start,-d)),done:!!(ev.done&&ev.done[k]),ev}))};
+
+/* ---------- Mes ---------- */
+function renderMonth(){
+  if(!sel||D(sel).getMonth()!==month)sel=TODAY.startsWith('2027-'+String(month+1).padStart(2,'0'))?TODAY:K(new Date(2027,month,1));
+  const first=new Date(2027,month,1),off=(first.getDay()+6)%7,nd=new Date(2027,month+1,0).getDate();
+  let cells='';
+  for(let i=0;i<off;i++)cells+='<div class="day out"></div>';
+  for(let d=1;d<=nd;d++){
+    const k=K(new Date(2027,month,d)),kd=kindOf(k),o=offOn(k),ev=evOn(k),g=D(k).getDay();
+    const cls=['day',kd&&kd!=='cl'?'bg-'+kd:(kd?'':'plain'),k===sel?'sel':'',k===TODAY?'today':'',g===0||g===6?'we':''].join(' ');
+    const lbl=o.filter(x=>x[3]!=='info'||!ev.length).slice(0,1).map(x=>`<span class="off">${esc(x[2])}</span>`).join('');
+    const chips=ev.slice(0,2).map(e=>`<span class="chip k-${esc(e.type)}">${e.type==='expo'?'★ ':''}${esc(e.title)}</span>`).join('')+(ev.length>2?`<span class="off">+${ev.length-2} más</span>`:'');
+    cells+=`<button class="${cls}" data-day="${k}" aria-label="${esc(fmt(k))}"><span class="n"><span>${d}</span></span>${chips}${lbl}${o.some(x=>x[3]==='martir')?'<span class="mk"></span>':''}</button>`;
+  }
+  const sd=D(sel),list=[...offOn(sel).map(o=>({off:o})),...evOn(sel).map(e=>({e}))];
+  const items=list.length?list.map(x=>x.off?`<div class="item"><span class="bar bg-${x.off[3]==='info'||x.off[3]==='martir'?'vac':x.off[3]}"></span><div><h3>${esc(x.off[2])}</h3><p>Calendario UCA</p></div></div>`:
+    `<div class="item"><span class="bar k-${esc(x.e.type)}"></span><div><button class="lnk" data-edit="${esc(x.e.id)}"><h3>${x.e.type==='expo'?'★ ':''}${esc(x.e.title)}</h3></button><p>${esc(TYPES[x.e.type]||'')}${x.e.time?' · '+esc(x.e.time):''}${x.e.place?' · '+esc(x.e.place):''}</p><p class="who">${av(x.e.owner)} ${esc(x.e.owner)}</p></div></div>`).join(''):'<p class="empty" style="padding:14px 0">Día libre en el calendario.</p>';
+  $('#view').innerHTML=`<div class="grid2"><section class="card">
+   <div class="mhead"><h2>${MES[month]} <span>2027</span></h2><button class="nav" data-m="-1" aria-label="Mes anterior">‹</button><button class="nav" data-m="1" aria-label="Mes siguiente">›</button></div>
+   <div class="dow">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<div>${x}</div>`).join('')}</div>
+   <div class="month">${cells}</div>
+   <div class="legend"><span><i style="background:var(--ev1)"></i>1.ª evaluaciones</span><span><i style="background:var(--ev2)"></i>2.ª evaluaciones</span><span><i style="background:var(--evf)"></i>Evaluaciones finales</span><span><i style="background:var(--ciclo)"></i>Inicio / fin de ciclo</span><span><i style="background:var(--pre)"></i>Preinscripción</span><span><i style="background:var(--asu)"></i>Asueto</span><span><i style="background:var(--vac)"></i>Vacaciones</span><span><i style="background:var(--lemon)"></i>★ Expo</span></div>
+  </section>
+  <aside class="card"><div class="dd"><span class="big num">${String(sd.getDate()).padStart(2,'0')}</span><div><b>${DIA[sd.getDay()]}</b><small>${MES[sd.getMonth()]} 2027</small></div></div>${items}<button class="ghost" data-new="${sel}">+ Agregar actividad este día</button></aside></div>`;
+}
+
+/* ---------- Ciclo ---------- */
+function renderCycle(){
+  const c=CY[cyc],N=diff(c.e,c.s)+1,pc=k=>Math.max(0,Math.min(100,diff(k,c.s)/N*100)),w=(a,b)=>Math.max(.8,(diff(b,a)+1)/N*100);
+  let months='',weeks='';
+  for(let k=c.s;k<=c.e;k=add(k,1)){const d=D(k);if(d.getDate()===1||k===c.s)months+=`<span class="mon" style="left:${pc(k)}%">${MES[d.getMonth()].slice(0,3)}</span>`;if(d.getDay()===1)weeks+=`<span class="wk" style="left:${pc(k)}%"></span>`}
+  const lane=(lab,html)=>`<div class="row"><span class="lab">${lab}</span>${html}</div>`;
+  const bar=(cls,a,b,t)=>{const W=w(a,b);return `<span class="bar2 bg-${cls}" style="left:${pc(a)}%;width:${W}%" title="${esc(t)} · ${esc(fmt(a))}${a!==b?' – '+esc(fmt(b)):''}">${W>=6?esc(t):''}</span>`};
+  const ph=c.ph.map(p=>bar(p[3]==='cl'?'vac':p[3],p[1],p[2],p[0]));
+  const hol=OFF.filter(o=>['asueto','vac','martir','pre','ciclo'].includes(o[3])&&o[1]>=c.s&&o[0]<=c.e).map(o=>bar(o[3]==='martir'?'vac':o[3],o[0]<c.s?c.s:o[0],o[1]>c.e?c.e:o[1],o[2])).join('');
+  const evs=events.filter(e=>e.start<=c.e&&end(e)>=c.s).sort((a,b)=>a.start.localeCompare(b.start));
+  const rows=[[],[],[]];evs.forEach(e=>{const p=pc(e.start);let r=rows.findIndex(R=>!R.length||p-R[R.length-1]>16);if(r<0)r=2;rows[r].push(p);e._r=r;e._p=p});
+  const pinRows=rows.map((_,r)=>r&&!rows[r].length?'':lane(r?'':'Escuela',evs.filter(e=>e._r===r).map(e=>`<button class="pin${e._p>62?' rev':''}" style="left:${e._p}%" data-edit="${esc(e.id)}"><i class="k-${esc(e.type)}"></i>${e.type==='expo'?'★ ':''}${esc(e.title)} · ${esc(fmt(e.start))}</button>`).join(''))).join('');
+  const now=TODAY>=c.s&&TODAY<=c.e?`<span class="now" style="left:${pc(TODAY)}%"><span>Hoy</span></span>`:'';
+  const expo=evs.find(e=>e.type==='expo');
+  const left=expo?diff(expo.start,TODAY):null;
+  const pend=expo?tasksOf(expo).filter(t=>!t.done).length:0;
+  const hero=expo?`<div class="hero"><span class="big num">${left>0?left:left===0?'Hoy':'✓'}</span><div><h2>${left>0?'días para la ':''}${esc(expo.title)}</h2><p>${esc(fmt(expo.start))}${expo.place?' · '+esc(expo.place):''} · último viernes de las evaluaciones finales</p><p>${pend?`${pend} recordatorio${pend>1?'s':''} de salón e insumos pendiente${pend>1?'s':''}`:'Salón e insumos al día'}</p></div></div>`:
+    (cyc==='i'?'':`<div class="hero"><div><h2>Sin Expo registrada en este ciclo</h2><p>Agréguela con “+ Actividad” y tipo Expo.</p></div></div>`);
+  $('#view').innerHTML=`<div class="seg">${Object.entries(CY).map(([k,v])=>`<button data-c="${k}" aria-pressed="${k===cyc}">${v.n}</button>`).join('')}</div>${hero}
+  <section class="card"><h2 style="font-size:24px;margin-bottom:12px">${c.n} · ${esc(fmt(c.ph[0][1]))} – ${esc(fmt(c.ph[c.ph.length-1][2]))}</h2>
+  <div class="scroll"><div class="tl"><div class="trk"><div class="row" style="height:22px">${months}</div>${weeks}${now}
+  ${lane('Fases UCA',ph[0])}${ph.slice(1).length?lane('',ph.slice(1).join('')):''}${lane('Fechas UCA',hol)}${pinRows||lane('Escuela','')}</div></div></div>
+  <div class="phases">${c.ph.map(p=>`<div class="ph bg-${p[3]==='cl'?'vac':p[3]}"><b>${esc(p[0])}</b><span>${esc(fmt(p[1]))}${p[1]!==p[2]?' – '+esc(fmt(p[2])):''}</span></div>`).join('')}</div></section>`;
+}
+
+/* ---------- Recordatorios ---------- */
+function renderRem(){
+  const all=events.filter(e=>who==='Todos'||e.owner===who||e.owner==='Todos').flatMap(tasksOf).sort((a,b)=>a.due.localeCompare(b.due));
+  const pend=all.filter(t=>!t.done),done=all.filter(t=>t.done);
+  const G=[['Vencidos',t=>diff(t.due,TODAY)<0],['Esta semana',t=>{const x=diff(t.due,TODAY);return x>=0&&x<=7}],['Próximos 30 días',t=>{const x=diff(t.due,TODAY);return x>7&&x<=30}],['Más adelante',t=>diff(t.due,TODAY)>30]];
+  const row=t=>{const d=D(t.due),late=!t.done&&diff(t.due,TODAY)<0;return `<div class="task${t.done?' done':''}${late?' late':''}"><div class="date"><span class="num">${d.getDate()}</span><small>${MES[d.getMonth()].slice(0,3)} · ${DIA[d.getDay()].slice(0,3)}</small></div>
+   <input type="checkbox" ${t.done?'checked':''} data-t="${esc(t.ev.id)}|${t.k}" aria-label="Marcar hecho: ${esc(t.l)}">
+   <div><h4>${esc(t.l)}</h4><p>${t.ev.type==='expo'?'★ ':''}${esc(t.ev.title)} · ${esc(fmt(t.ev.start))}${t.k[0]==='s'&&t.ev.supplies?' · '+esc(t.ev.supplies):''}</p><p class="who">${av(t.ev.owner)} ${esc(t.ev.owner)} ${late?'<span class="pill late">Vencido</span>':''}</p></div>
+   <a class="ol" href="${esc(olk(t.l+' — '+t.ev.title,t.due,'Recordatorio del calendario de la Escuela de Diseño UCA. Actividad: '+t.ev.title+' ('+fmt(t.ev.start)+').'+(t.ev.supplies&&t.k[0]==='s'?' Insumos: '+t.ev.supplies:''),t.ev.place))}" target="_blank" rel="noopener">Agregar a Outlook</a></div>`};
+  const body=pend.length?G.map(([n,f])=>{const l=pend.filter(f);return l.length?`<div class="group"><h3>${n}</h3>${l.map(row).join('')}</div>`:''}).join(''):'<p class="empty">No hay recordatorios pendientes. Marque “Necesita salón” o “Necesita insumos” en una actividad para crearlos.</p>';
+  $('#view').innerHTML=`<section><div class="mhead"><h2>Recordatorios <span>salón e insumos</span></h2></div>
+  <div class="filters">${Object.keys(PEOPLE).map(p=>`<button data-who="${p}" aria-pressed="${p===who}">${av(p)}${p==='Todos'?'Todo el equipo':p}</button>`).join('')}</div>
+  ${body}${done.length?`<details class="group"><summary style="cursor:pointer;font-weight:700;color:var(--mute);margin-top:18px">Completados (${done.length})</summary>${done.map(row).join('')}</details>`:''}
+  <p class="hint" style="margin-top:16px">“Agregar a Outlook” abre Outlook en la web con el recordatorio listo; al guardarlo aparece también en el calendario de Teams.</p></section>`;
+}
+
+function render(){
+  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view));
+  if(mode==='login'){renderLogin();return}
+  if(mode==='loading')return;
+  if(view==='ciclo')renderCycle();else if(view==='recordatorios')renderRem();else renderMonth();
+}
+
+/* ---------- datos ---------- */
+const toRow=d=>({title:d.title,type:d.type,owner:d.owner,start_date:d.start,end_date:d.end||null,time:d.time||'',place:d.place||'',need_room:!!d.needRoom,need_supplies:!!d.needSupplies,supplies:d.supplies||'',notes:d.notes||'',done:d.done||{},updated_by:myId,updated_at:new Date().toISOString()});
+const fromRow=r=>({id:r.id,title:r.title||'',type:r.type||'otro',owner:r.owner||'Todos',start:r.start_date,end:r.end_date||'',time:r.time||'',place:r.place||'',needRoom:!!r.need_room,needSupplies:!!r.need_supplies,supplies:r.supplies||'',notes:r.notes||'',done:r.done||{},updatedBy:r.updated_by||''});
+const banner=t=>{const b=$('#banner');b.hidden=!t;b.textContent=t||''};
+async function load(){const{data,error}=await sb.from('events').select('*').order('start_date');if(error){banner('No se pudieron cargar las actividades. Revise su conexión e intente de nuevo.');mode='ready';render();return}banner('');events=data.map(fromRow);mode='ready';render()}
+async function saveEv(id,data){const row=toRow(data);const{error}=id?await sb.from('events').update(row).eq('id',id):await sb.from('events').insert(row);if(error){toast('No se pudo guardar');return false}await load();return true}
+async function delEv(id){const{error}=await sb.from('events').delete().eq('id',id);if(error)toast('No se pudo eliminar');await load()}
+async function toggle(id,k){const ev=events.find(e=>e.id===id);if(!ev)return;const done={...(ev.done||{}),[k]:!(ev.done&&ev.done[k])};ev.done=done;render();
+  const{error}=await sb.from('events').update({done,updated_by:myId,updated_at:new Date().toISOString()}).eq('id',id);if(error)toast('No se pudo actualizar');await load()}
+
+/* ---------- formulario ---------- */
+const fT=$('#fType'),fO=$('#fOwner');
+fT.innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+fO.innerHTML=Object.keys(PEOPLE).map(p=>`<option>${p}</option>`).join('');
+function openForm(ev,day){
+  editing=ev?ev.id:null;$('#mt').textContent=ev?'Editar actividad':'Nueva actividad';
+  $('#fTitle').value=ev?ev.title:'';fT.value=ev?ev.type:'avance';fO.value=ev?ev.owner:'Álvaro';
+  $('#fStart').value=ev?ev.start:(day||(TODAY.startsWith('2027')?TODAY:'2027-03-09'));$('#fEnd').value=ev&&ev.end||'';$('#fTime').value=ev&&ev.time||'';
+  $('#fPlace').value=ev&&ev.place||'';$('#fRoom').checked=!!(ev&&ev.needRoom);$('#fSup').checked=!!(ev&&ev.needSupplies);
+  $('#fSupList').value=ev&&ev.supplies||'';$('#fNotes').value=ev&&ev.notes||'';$('#fDel').hidden=!ev;$('#fDel').textContent='Eliminar';
+  const w=$('#fWho');w.textContent='';
+  if(ev&&ev.updatedBy)w.textContent='Última edición: '+ev.updatedBy;
+  $('#ov').classList.add('open');setTimeout(()=>$('#fTitle').focus(),30);
+}
+const closeForm=()=>{$('#ov').classList.remove('open');$('#addBtn').focus()};
+fT.addEventListener('change',()=>{if(fT.value==='expo'&&!editing){$('#fRoom').checked=true;$('#fSup').checked=true;if(!$('#fTitle').value)$('#fTitle').value='Expo de proyectos integradores'}});
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+  const s=$('#fStart').value,en=$('#fEnd').value;
+  const ev=editing&&events.find(x=>x.id===editing);
+  const data={title:$('#fTitle').value.trim(),type:fT.value,owner:fO.value,start:s,end:en&&en>s?en:'',time:$('#fTime').value,place:$('#fPlace').value.trim(),needRoom:$('#fRoom').checked,needSupplies:$('#fSup').checked,supplies:$('#fSupList').value.trim(),notes:$('#fNotes').value.trim(),done:ev&&ev.done||{}};
+  if(!data.title||!s)return;
+  if(await saveEv(editing,data)){closeForm();toast('Actividad guardada');sel=s;month=D(s).getMonth();render()}});
+$('#fCancel').onclick=closeForm;
+$('#fDel').onclick=async()=>{const b=$('#fDel');if(b.textContent==='Eliminar'){b.textContent='¿Seguro? Eliminar';return}await delEv(editing);closeForm();toast('Actividad eliminada')};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('open'))closeForm()});
+$('#addBtn').onclick=()=>openForm(null,view==='mes'?sel:null);
+
+$('#view').addEventListener('click',e=>{
+  const t=e.target.closest('[data-day],[data-m],[data-edit],[data-new],[data-c],[data-who]');if(!t)return;
+  if(t.dataset.day){sel=t.dataset.day;render()}
+  else if(t.dataset.m){month=(month+Number(t.dataset.m)+12)%12;sel=null;render()}
+  else if(t.dataset.edit){const ev=events.find(x=>x.id===t.dataset.edit);if(ev)openForm(ev)}
+  else if(t.dataset.new)openForm(null,t.dataset.new);
+  else if(t.dataset.c){cyc=t.dataset.c;render()}
+  else if(t.dataset.who){who=t.dataset.who;render()}
+});
+$('#view').addEventListener('change',e=>{if(e.target.dataset.t){const[id,k]=e.target.dataset.t.split('|');toggle(id,k)}});
+
+const route=()=>{const h=location.hash.slice(1);view=['mes','ciclo','recordatorios'].includes(h)?h:'mes';render()};
+window.addEventListener('hashchange',route);
+if(TODAY.startsWith('2027'))month=D(TODAY).getMonth();
+if(TODAY>='2027-08-01')cyc='c2';else if(TODAY<'2027-02-20'&&TODAY>='2027-01-01')cyc='i';
+route();
+
+let loginErr='';
+function renderMe(){const box=$('#me');box.innerHTML='';$('#addBtn').hidden=!session;if(!session)return;
+  const sp=document.createElement('span');sp.textContent=NAMES[myId]||myId.split('@')[0];
+  const out=document.createElement('button');out.className='nav';out.style.cssText='width:auto;padding:0 14px;height:40px;font-size:13px;font-weight:700';out.textContent='Salir';
+  out.onclick=async()=>{await sb.auth.signOut()};box.append(sp,out)}
+function renderLogin(){
+  $('#view').innerHTML=`<section class="card login"><span class="big num">27</span><h2>Calendario de la Escuela de Diseño</h2><p>Ingrese con el correo y la contraseña que le compartió el equipo.</p>
+  <form id="lf"><div class="f"><label for="lE">Correo</label><input id="lE" type="email" autocomplete="username" required></div>
+  <div class="f"><label for="lP">Contraseña</label><input id="lP" type="password" autocomplete="current-password" required></div>
+  <p class="hint" id="lErr" style="color:var(--red)"></p><div class="acts"><button class="pri" type="submit">Entrar</button></div></form></section>`;
+  $('#lErr').textContent=loginErr;
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Entrando…';
+    const{error}=await sb.auth.signInWithPassword({email:$('#lE').value.trim(),password:$('#lP').value});
+    if(error){loginErr='Correo o contraseña incorrectos.';renderLogin()}else loginErr=''});
+}
+let channel=null;
+async function onSession(s){session=s;myId=s?s.user.email:null;renderMe();
+  if(!s){mode='login';events=[];if(channel){sb.removeChannel(channel);channel=null}render();return}
+  mode='loading';await load();
+  if(!channel)channel=sb.channel('cal-eventos').on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>load()).subscribe();
+}
+(async()=>{
+  if(!window.supabase||SUPABASE_URL.includes('PEGUE')){$('#view').innerHTML='<p class="empty">Falta configurar la conexión: pegue la URL y la clave pública de Supabase al inicio del código.</p>';$('#addBtn').hidden=true;return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const{data}=await sb.auth.getSession();await onSession(data.session);
+  sb.auth.onAuthStateChange((_ev,s)=>{const a=s&&s.user.id,b=session&&session.user.id;if(a!==b)onSession(s)});
+})();
+}
+</script>
+</body>
+</html>
